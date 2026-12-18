@@ -4518,19 +4518,6 @@ function toast(msg,undoFn){let t=document.getElementById('toast');if(!t){t=docum
 const _alert=window.alert.bind(window);window.alert=m=>toast(m);
 function agoText(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<60)return m+' 分鐘前';const h=Math.floor(m/60);return h+' 小時 '+(m%60)+' 分前';}
 function lastLog(types){const ids=currentBaby?[currentBaby]:activeBabyIds();return [...state.logs].filter(l=>ids.includes(l.baby)&&types.includes(l.type)).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];}
-function renderQuick(){
- const home=document.getElementById('view-home');if(!home||document.getElementById('quickBar'))return;
- const baby=currentBaby||activeBabyIds()[0];
- const div=document.createElement('div');div.id='quickBar';
- div.innerHTML='<div class="quick-grid">'+
-  [['formula','🍼 餵奶','上次奶量自動帶入'],['diaper','🧷 尿布','點開直接選'],['medicine','💊 用藥','上次劑量自動帶入'],['temp','🌡️ 體溫','快速記錄']].map(x=>`<button class="quick-btn" onclick="openAddType('${x[0]}',currentBaby||activeBabyIds()[0])">${x[1]}<small>${x[2]}</small></button>`).join('')+
-  '</div><button class="quick-btn" style="width:100%;margin-top:10px;min-height:56px" onclick="copyLastToOtherBaby()">👶👶 上一筆複製給另一位寶寶</button>';
- const sum=document.getElementById('summaryStrip');sum.parentNode.insertBefore(div,sum);
- const card=document.createElement('div');card.id='lastCard';sum.parentNode.insertBefore(card,sum);
-}
-function updateLastCard(){const c=document.getElementById('lastCard');if(!c)return;const f=lastLog(['nursing','formula','bottlemilk']),d=lastLog(['diaper']),m=lastLog(['medicine']);
- c.innerHTML='⏱️ <b>上次</b>　'+[f?('餵奶 '+fmtTime(f.time)+'（'+agoText(f.time)+'）'):'餵奶 尚無',d?('尿布 '+fmtTime(d.time)+'（'+agoText(d.time)+'）'):'尿布 尚無',m?('用藥 '+fmtTime(m.time)):''].filter(Boolean).join('<br>');}
-const _renderAll=renderAll;renderAll=function(){_renderAll();renderQuick();updateLastCard();};
 const _openAddType=openAddType;openAddType=function(type,baby){_openAddType(type,baby);
  const prev=[...state.logs].filter(l=>l.baby===baby&&l.type===type).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];if(!prev)return;
  if((type==='formula'||type==='bottlemilk')&&prev.amount)document.getElementById('bottleAmount').value=prev.amount;
