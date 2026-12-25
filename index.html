@@ -650,6 +650,32 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
 <!-- STATS VIEW -->
 <div class="view" id="view-stats">
   <div class="section" style="padding-top:16px">
+    <!-- 疫苗接種時程 -->
+  <div class="section">
+    <div class="section-title" style="margin-bottom:10px;">💉 疫苗接種時程</div>
+    <div class="seg-btns" id="vaccineBabyPicker" style="margin-bottom:12px;"></div>
+    <div class="weight-card" style="margin-bottom:12px;">
+      <div id="vaccineSummary" style="display:flex;gap:10px;margin-bottom:4px;"></div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5;">
+        <span style="font-weight:700;color:#3F7A5C;">公費</span>：政府全額補助，攜兒童健康手冊及健保卡至合約院所接種即可，不用額外付費。<br>
+        <span style="font-weight:700;color:#B8792A;">自費</span>：政府未補助，需自行付費，是否接種可與醫師討論後自行決定（例如輪狀病毒疫苗現為自費，2027年起才會改公費）。<br>
+        清單依衛福部疾病管制署「現行兒童預防接種時程」、兒童健康手冊疫苗接種卡及常見自費疫苗（腸病毒71型、RSV單株抗體、B型/四價腦膜炎雙球菌、水痘第2劑等）整理，查核日期2026-12-26，實際接種請以醫護人員判斷及兒童健康手冊為準。流感疫苗因為是每年接種，另外獨立列在下方。
+      </p>
+    </div>
+
+    <div class="weight-card" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <span style="font-size:10px;font-weight:700;color:#3F7A5C;background:#DDEAE3;border-radius:5px;padding:2px 6px;">公費</span>
+        <span style="font-size:14px;font-weight:700;color:var(--ink);">流感疫苗</span>
+      </div>
+      <p style="font-size:11px;color:var(--ink3);margin:4px 0 10px;line-height:1.5;">滿6個月以上至國小學齡前幼兒為公費對象；8歲（含）以下兒童第一次接種需打2劑，間隔4週，之後每年接種1劑。</p>
+      <div id="fluStatus" style="font-size:12px;font-weight:700;margin-bottom:10px;"></div>
+      <div id="fluDoseList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+      <button onclick="addFluDose(vaccineBaby)" style="width:100%;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--bg-elev2);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;">＋ 新增一次流感疫苗接種紀錄</button>
+    </div>
+
+    <div id="vaccineList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
     <div class="section-title" id="statsSectionTitle">今日統計</div>
     <div class="baby-tabs" id="statBabyTabs" style="padding:0;margin-bottom:14px;"></div>
 
@@ -716,32 +742,6 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
       </p>
     </div>
 
-  <!-- 疫苗接種時程 -->
-  <div class="section">
-    <div class="section-title" style="margin-bottom:10px;">💉 疫苗接種時程</div>
-    <div class="seg-btns" id="vaccineBabyPicker" style="margin-bottom:12px;"></div>
-    <div class="weight-card" style="margin-bottom:12px;">
-      <div id="vaccineSummary" style="display:flex;gap:10px;margin-bottom:4px;"></div>
-      <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5;">
-        <span style="font-weight:700;color:#3F7A5C;">公費</span>：政府全額補助，攜兒童健康手冊及健保卡至合約院所接種即可，不用額外付費。<br>
-        <span style="font-weight:700;color:#B8792A;">自費</span>：政府未補助，需自行付費，是否接種可與醫師討論後自行決定（例如輪狀病毒疫苗現為自費，2027年起才會改公費）。<br>
-        清單依衛福部疾病管制署「現行兒童預防接種時程」、兒童健康手冊疫苗接種卡及常見自費疫苗（腸病毒71型、RSV單株抗體、B型/四價腦膜炎雙球菌、水痘第2劑等）整理，查核日期2026-12-26，實際接種請以醫護人員判斷及兒童健康手冊為準。流感疫苗因為是每年接種，另外獨立列在下方。
-      </p>
-    </div>
-
-    <div class="weight-card" style="margin-bottom:12px;">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-        <span style="font-size:10px;font-weight:700;color:#3F7A5C;background:#DDEAE3;border-radius:5px;padding:2px 6px;">公費</span>
-        <span style="font-size:14px;font-weight:700;color:var(--ink);">流感疫苗</span>
-      </div>
-      <p style="font-size:11px;color:var(--ink3);margin:4px 0 10px;line-height:1.5;">滿6個月以上至國小學齡前幼兒為公費對象；8歲（含）以下兒童第一次接種需打2劑，間隔4週，之後每年接種1劑。</p>
-      <div id="fluStatus" style="font-size:12px;font-weight:700;margin-bottom:10px;"></div>
-      <div id="fluDoseList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
-      <button onclick="addFluDose(vaccineBaby)" style="width:100%;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--bg-elev2);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;">＋ 新增一次流感疫苗接種紀錄</button>
-    </div>
-
-    <div id="vaccineList" style="display:flex;flex-direction:column;gap:10px;"></div>
-  </div>
   </div>
 </div>
 
