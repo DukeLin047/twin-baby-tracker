@@ -938,13 +938,6 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
       </div>
     </div>
 
-    <div id="fields-temp" style="display:none">
-      <div class="field">
-        <label>體溫（°C）</label>
-        <input type="number" id="tempValue" placeholder="例如：36.8" min="30" max="45" step="0.1">
-      </div>
-    </div>
-
     <div id="fields-medical" style="display:none">
       <div class="field">
         <label>症狀描述</label>
@@ -1439,7 +1432,6 @@ const TYPE_DEFS = [
   {key:'pump', icon:ICON_SVG.pump, label:'擠奶'},
   {key:'diaper', icon:ICON_SVG.diaper, label:'換尿片'},
   {key:'growth', icon:ICON_SVG.growth, label:'成長記錄'},
-  {key:'temp', icon:ICON_SVG.temp, label:'體溫'},
   {key:'medical', icon:ICON_SVG.medical, label:'症狀紀錄'},
   {key:'medicine', icon:ICON_SVG.medicine, label:'吃藥紀錄'},
   {key:'solidfood', icon:ICON_SVG.solidfood, label:'副食品'},
@@ -3855,7 +3847,7 @@ function selectType(key){
   updateForm();
 }
 function updateForm(){
-  const allFieldGroups = ['nursing','bottlemilk','pump','diaper','bath','growth','temp','medical','medicine','solidfood','note'];
+  const allFieldGroups = ['nursing','bottlemilk','pump','diaper','bath','growth','medical','medicine','solidfood','note'];
   allFieldGroups.forEach(g=>{
     const el = document.getElementById('fields-'+g);
     if(el) el.style.display='none';
@@ -3873,8 +3865,6 @@ function updateForm(){
     document.getElementById('fields-bath').style.display='';
   } else if(currentType==='growth'){
     document.getElementById('fields-growth').style.display='';
-  } else if(currentType==='temp'){
-    document.getElementById('fields-temp').style.display='';
   } else if(currentType==='medical'){
     document.getElementById('fields-medical').style.display='';
   } else if(currentType==='medicine'){
@@ -4003,7 +3993,7 @@ function openAddType(type,baby){
   updateForm();
   renderBabyPicker();
   setDefaultTime();
-  ['nurseLeftMin','nurseRightMin','bottleAmount','pumpAmount','bathMin','growthWeight','growthHeight','growthHead','growthTemp','tempValue','medicalText','medicineName','medicineAmount','medicinePackets','medicineNote','solidfoodName','solidfoodAmount','solidfoodNote','solidfoodSymptom','noteText','commonTag'].forEach(id=>{
+  ['nurseLeftMin','nurseRightMin','bottleAmount','pumpAmount','bathMin','growthWeight','growthHeight','growthHead','growthTemp','medicalText','medicineName','medicineAmount','medicinePackets','medicineNote','solidfoodName','solidfoodAmount','solidfoodNote','solidfoodSymptom','noteText','commonTag'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   ['nurseLeftDisplay','nurseRightDisplay','bathDisplay'].forEach(id=>{
@@ -4050,7 +4040,7 @@ function openEditLog(id){
   document.getElementById('logTimeOnly').value = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
 
   // Clear all fields first
-  ['nurseLeftMin','nurseRightMin','bottleAmount','pumpAmount','bathMin','growthWeight','growthHeight','growthHead','growthTemp','tempValue','medicalText','medicineName','medicineAmount','medicinePackets','medicineNote','solidfoodName','solidfoodAmount','solidfoodNote','solidfoodSymptom','noteText','commonTag'].forEach(fid=>{
+  ['nurseLeftMin','nurseRightMin','bottleAmount','pumpAmount','bathMin','growthWeight','growthHeight','growthHead','growthTemp','medicalText','medicineName','medicineAmount','medicinePackets','medicineNote','solidfoodName','solidfoodAmount','solidfoodNote','solidfoodSymptom','noteText','commonTag'].forEach(fid=>{
     const el=document.getElementById(fid); if(el) el.value='';
   });
   ['nurseLeftDisplay','nurseRightDisplay','bathDisplay'].forEach(fid=>{
@@ -4084,8 +4074,6 @@ function openEditLog(id){
     document.getElementById('growthHeight').value = log.height || '';
     document.getElementById('growthHead').value = log.head || '';
     document.getElementById('growthTemp').value = log.temp || '';
-  } else if(log.type==='temp'){
-    document.getElementById('tempValue').value = log.temp || '';
   } else if(log.type==='medical'){
     document.getElementById('medicalText').value = log.medicalText || '';
     loadMedicalPhotoForLog(log.id);
@@ -4251,8 +4239,6 @@ function saveLog(){
     log.height = document.getElementById('growthHeight').value || '';
     log.head   = document.getElementById('growthHead').value || '';
     log.temp   = document.getElementById('growthTemp').value || '';
-  } else if(currentType==='temp'){
-    log.temp = document.getElementById('tempValue').value || '';
   } else if(currentType==='medical'){
     log.medicalText = document.getElementById('medicalText').value || '';
     log.hasLocalPhoto = !!currentMedicalPhotoData;
