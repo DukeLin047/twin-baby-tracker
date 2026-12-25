@@ -388,6 +388,23 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
       <label>寶寶</label>
       <div class="seg-btns" id="clinicBabyPicker"></div>
     </div>
+    <div class="field" style="background:var(--bg-elev2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:14px;">
+      <label>🎙️ 看診錄音（當下不用打字）</label>
+      <button type="button" id="clinicRecBtn" onclick="toggleClinicRecording()" style="width:100%;padding:16px;border-radius:var(--radius-sm);border:none;background:#c0392b;color:#fff;font-size:17px;font-weight:700;cursor:pointer;">🔴 開始錄音</button>
+      <div id="clinicRecStatus" style="font-size:13px;color:var(--ink3);margin-top:8px;text-align:center;">進診間按開始，結束按停止。建議先跟醫師說一聲想錄音。</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="seg-btn" style="flex:1;" onclick="markClinic('醫囑')">⭐ 醫囑</button>
+        <button type="button" class="seg-btn" style="flex:1;" onclick="markClinic('用藥')">💊 用藥</button>
+        <button type="button" class="seg-btn" style="flex:1;" onclick="markClinic('回診')">📅 回診</button>
+      </div>
+      <audio id="clinicAudio" controls style="width:100%;margin-top:10px;display:none;"></audio>
+      <button type="button" id="clinicTranscribeBtn" onclick="transcribeClinic()" style="width:100%;padding:14px;margin-top:10px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:none;">🤖 AI 整理錄音，自動填入下面欄位</button>
+      <label style="margin-top:16px;">💊 拍藥袋／處方箋</label>
+      <input type="file" id="rxPhotoInput" accept="image/*" onchange="handleRxPhoto(event)" style="display:none;">
+      <button type="button" onclick="document.getElementById('rxPhotoInput').click()" style="width:100%;padding:14px;border-radius:var(--radius-sm);border:1.5px dashed var(--border);background:var(--surface);color:var(--ink2);font-size:15px;font-weight:600;cursor:pointer;">📷 拍藥袋／處方箋，自動填用藥</button>
+      <img id="rxPhotoPreview" style="width:100%;border-radius:var(--radius-sm);margin-top:10px;display:none;">
+      <div id="clinicAiStatus" style="font-size:13px;color:var(--ink3);margin-top:8px;line-height:1.5;"></div>
+    </div>
     <div class="field">
       <label>看診日期</label>
       <input type="date" id="clinicDate">
@@ -745,6 +762,15 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
       <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5;">
         把這組密碼分享給同一家庭的成員（例如另一半），輸入同一組密碼就能看到同一份紀錄。切換到別組密碼會看到完全不同（或全新）的資料。
       </p>
+    </div>
+
+    <div class="weight-card" style="margin-bottom:14px;">
+      <div class="section-title" style="margin-bottom:10px;">🤖 AI 整理（看診錄音／藥袋辨識）</div>
+      <div class="field"><label>Gemini API Key（只存這支手機）</label>
+      <input type="password" id="geminiKeyInput" placeholder="貼上你的 Gemini API Key"></div>
+      <button class="btn-save" style="width:100%;" onclick="saveGeminiKey()">儲存 Key</button>
+      <p id="geminiKeyStatus" style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.5;"></p>
+      <p style="font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.5;">Key 只存在這支裝置，不會上傳雲端、不會同步給家人。沒有 Key 時錄音與拍照仍可使用，只是不能自動整理。</p>
     </div>
 
     <div class="weight-card" style="margin-bottom:14px;">
@@ -4587,6 +4613,81 @@ setTimeout(()=>{const v=document.getElementById('view-logs');if(!v||document.get
  inp.style.cssText='width:calc(100% - 40px);margin:14px 20px 4px;padding:14px;border:1px solid var(--border);border-radius:14px;font-size:16px;background:var(--bg-elev1);color:var(--ink)';
  inp.oninput=()=>{const q=inp.value.trim();v.querySelectorAll('.log-item').forEach(el=>el.style.display=(!q||el.textContent.includes(q))?'':'none');};
  v.insertBefore(inp,v.firstChild);},800);
+
+/* ===== 看診錄音 + 藥袋辨識 ===== */
+let clinicRecorder=null, clinicChunks=[], clinicAudioBlob=null, clinicMarks=[], clinicRecStart=0, clinicRecTimer=null, rxPhotoData=null;
+function saveGeminiKey(){ const v=document.getElementById('geminiKeyInput').value.trim(); if(v)localStorage.setItem('geminiApiKey',v); document.getElementById('geminiKeyStatus').textContent=v?'✅ 已儲存（只在這支手機）':'請先貼上 Key'; }
+function geminiKey(){ return localStorage.getItem('geminiApiKey')||''; }
+function clinicAiMsg(t){ document.getElementById('clinicAiStatus').textContent=t; }
+async function toggleClinicRecording(){
+  const btn=document.getElementById('clinicRecBtn'), st=document.getElementById('clinicRecStatus');
+  if(clinicRecorder && clinicRecorder.state==='recording'){ clinicRecorder.stop(); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    clinicChunks=[]; clinicMarks=[]; clinicAudioBlob=null;
+    clinicRecorder=new MediaRecorder(stream);
+    clinicRecorder.ondataavailable=e=>{ if(e.data.size)clinicChunks.push(e.data); };
+    clinicRecorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop()); clearInterval(clinicRecTimer);
+      clinicAudioBlob=new Blob(clinicChunks,{type:clinicRecorder.mimeType||'audio/mp4'});
+      const a=document.getElementById('clinicAudio'); a.src=URL.createObjectURL(clinicAudioBlob); a.style.display='block';
+      document.getElementById('clinicTranscribeBtn').style.display='block';
+      btn.textContent='🔴 重新錄音'; st.textContent='錄音完成，可先播放確認，再按 AI 整理。標記：'+(clinicMarks.map(m=>m.label+'@'+m.at).join('、')||'無');
+    };
+    clinicRecorder.start(); clinicRecStart=Date.now();
+    btn.textContent='⏹️ 停止錄音';
+    clinicRecTimer=setInterval(()=>{ const sec=Math.floor((Date.now()-clinicRecStart)/1000); st.textContent='🔴 錄音中 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'（聽到重要事項按下面標記）'; },500);
+  }catch(e){ st.textContent='無法使用麥克風，請允許瀏覽器麥克風權限後再試。'; }
+}
+function markClinic(label){ if(!clinicRecorder||clinicRecorder.state!=='recording'){ clinicAiMsg('請先開始錄音再標記。'); return; } const sec=Math.floor((Date.now()-clinicRecStart)/1000); const at=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); clinicMarks.push({label,at}); clinicAiMsg('已標記 '+label+' @ '+at); }
+function blobToBase64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); }); }
+async function callGemini(parts){
+  const key=geminiKey(); if(!key){ clinicAiMsg('尚未設定 Gemini API Key：請到「設定 → AI 整理」貼上 Key（只存這支手機）。錄音/照片已保留，設定後再按整理即可。'); return null; }
+  const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+  if(!resp.ok) throw new Error('AI 服務回應 '+resp.status);
+  const data=await resp.json(); const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+  return JSON.parse(text);
+}
+function fillClinicFromAi(o){
+  const set=(id,v)=>{ if(v)document.getElementById(id).value=v; };
+  set('clinicReason',o.reason); set('clinicPlace',o.place); set('clinicDoctor',o.doctor);
+  set('clinicCondition',o.condition); set('clinicDiagnosis',o.diagnosis);
+  if(Array.isArray(o.meds)&&o.meds.length){ clinicMeds=o.meds.map(m=>({name:m.name||'',dose:m.dose||''})); renderClinicMedsList(); }
+  const extra=[o.nextVisit?('下次回診：'+o.nextVisit):'',o.note||''].filter(Boolean).join('\n');
+  if(extra){ const n=document.getElementById('clinicNote'); n.value=n.value?(n.value+'\n'+extra):extra; }
+}
+async function transcribeClinic(){
+  if(!clinicAudioBlob){ clinicAiMsg('還沒有錄音。'); return; }
+  if(clinicAudioBlob.size>18*1024*1024){ clinicAiMsg('錄音檔太大（超過約 18MB），請分段錄音再整理。'); return; }
+  clinicAiMsg('🤖 AI 整理中，請稍候…');
+  try{
+    const b64=await blobToBase64(clinicAudioBlob);
+    const marks=clinicMarks.length?('家長在這些時間點標記了重要事項，請優先整理：'+clinicMarks.map(m=>m.label+'@'+m.at).join('、')):'';
+    const o=await callGemini([{inlineData:{mimeType:clinicAudioBlob.type||'audio/mp4',data:b64}},{text:'這是家長帶寶寶看醫生的錄音。請用繁體中文整理，只輸出 JSON：{"reason":"科別/原因","place":"診所醫院","doctor":"醫師","condition":"就診狀況與主訴","diagnosis":"診斷與醫囑（條列）","meds":[{"name":"藥名","dose":"劑量用法次數天數"}],"nextVisit":"下次回診時間","note":"其他注意事項"}。聽不清楚或沒提到的欄位留空字串，不要猜測藥名劑量。'+marks}]);
+    if(!o)return; fillClinicFromAi(o); clinicAiMsg('✅ 已自動填入下面欄位，請確認內容正確後再儲存（尤其藥名劑量）。');
+  }catch(e){ clinicAiMsg('整理失敗：'+e.message+'。錄音還在，可再按一次。'); }
+}
+function handleRxPhoto(event){
+  const file=event.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{ const img=new Image(); img.onload=async()=>{
+    const maxDim=1400; let {width,height}=img;
+    if(width>height&&width>maxDim){height=Math.round(height*maxDim/width);width=maxDim;} else if(height>maxDim){width=Math.round(width*maxDim/height);height=maxDim;}
+    const c=document.createElement('canvas'); c.width=width;c.height=height;c.getContext('2d').drawImage(img,0,0,width,height);
+    rxPhotoData=c.toDataURL('image/jpeg',0.85);
+    const pv=document.getElementById('rxPhotoPreview'); pv.src=rxPhotoData; pv.style.display='block';
+    clinicAiMsg('🤖 辨識藥袋中，請稍候…');
+    try{
+      const o=await callGemini([{inlineData:{mimeType:'image/jpeg',data:rxPhotoData.split(',')[1]}},{text:'這是寶寶的藥袋或處方箋照片。請用繁體中文辨識，只輸出 JSON：{"meds":[{"name":"藥名","dose":"劑量/用法/一天幾次/共幾天"}],"note":"其他用藥注意事項與回診日期"}。看不清楚的不要猜，留空。'}]);
+      if(!o)return;
+      if(Array.isArray(o.meds)&&o.meds.length){ const cur=clinicMeds.filter(m=>m.name||m.dose); clinicMeds=cur.concat(o.meds.map(m=>({name:m.name||'',dose:m.dose||''}))); renderClinicMedsList(); }
+      if(o.note){ const n=document.getElementById('clinicNote'); n.value=n.value?(n.value+'\n'+o.note):o.note; }
+      clinicAiMsg('✅ 已填入用藥紀錄，請對照藥袋確認藥名劑量後再儲存。');
+    }catch(err){ clinicAiMsg('辨識失敗：'+err.message+'。照片已保留，可再拍一次。'); }
+  }; img.src=e.target.result; };
+  reader.readAsDataURL(file);
+}
+
 </script>
 </body>
 </html>
