@@ -645,32 +645,6 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
     <div id="feedScheduleContainer"></div>
   </div>
 
-  <!-- 疫苗接種時程 -->
-  <div class="section">
-    <div class="section-title" style="margin-bottom:10px;">💉 疫苗接種時程</div>
-    <div class="seg-btns" id="vaccineBabyPicker" style="margin-bottom:12px;"></div>
-    <div class="weight-card" style="margin-bottom:12px;">
-      <div id="vaccineSummary" style="display:flex;gap:10px;margin-bottom:4px;"></div>
-      <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5;">
-        <span style="font-weight:700;color:#3F7A5C;">公費</span>：政府全額補助，攜兒童健康手冊及健保卡至合約院所接種即可，不用額外付費。<br>
-        <span style="font-weight:700;color:#B8792A;">自費</span>：政府未補助，需自行付費，是否接種可與醫師討論後自行決定（例如輪狀病毒疫苗現為自費，2027年起才會改公費）。<br>
-        清單依衛福部疾病管制署「現行兒童預防接種時程」及常見自費疫苗整理，實際接種請以醫護人員判斷及兒童健康手冊為準。流感疫苗因為是每年接種，另外獨立列在下方。
-      </p>
-    </div>
-
-    <div class="weight-card" style="margin-bottom:12px;">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-        <span style="font-size:10px;font-weight:700;color:#3F7A5C;background:#DDEAE3;border-radius:5px;padding:2px 6px;">公費</span>
-        <span style="font-size:14px;font-weight:700;color:var(--ink);">流感疫苗</span>
-      </div>
-      <p style="font-size:11px;color:var(--ink3);margin:4px 0 10px;line-height:1.5;">滿6個月以上至國小學齡前幼兒為公費對象；8歲（含）以下兒童第一次接種需打2劑，間隔4週，之後每年接種1劑。</p>
-      <div id="fluStatus" style="font-size:12px;font-weight:700;margin-bottom:10px;"></div>
-      <div id="fluDoseList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
-      <button onclick="addFluDose(vaccineBaby)" style="width:100%;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--bg-elev2);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;">＋ 新增一次流感疫苗接種紀錄</button>
-    </div>
-
-    <div id="vaccineList" style="display:flex;flex-direction:column;gap:10px;"></div>
-  </div>
 </div>
 
 <!-- STATS VIEW -->
@@ -742,6 +716,32 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
       </p>
     </div>
 
+  <!-- 疫苗接種時程 -->
+  <div class="section">
+    <div class="section-title" style="margin-bottom:10px;">💉 疫苗接種時程</div>
+    <div class="seg-btns" id="vaccineBabyPicker" style="margin-bottom:12px;"></div>
+    <div class="weight-card" style="margin-bottom:12px;">
+      <div id="vaccineSummary" style="display:flex;gap:10px;margin-bottom:4px;"></div>
+      <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5;">
+        <span style="font-weight:700;color:#3F7A5C;">公費</span>：政府全額補助，攜兒童健康手冊及健保卡至合約院所接種即可，不用額外付費。<br>
+        <span style="font-weight:700;color:#B8792A;">自費</span>：政府未補助，需自行付費，是否接種可與醫師討論後自行決定（例如輪狀病毒疫苗現為自費，2027年起才會改公費）。<br>
+        清單依衛福部疾病管制署「現行兒童預防接種時程」、兒童健康手冊疫苗接種卡及常見自費疫苗（腸病毒71型、RSV單株抗體、B型/四價腦膜炎雙球菌、水痘第2劑等）整理，查核日期2026-12-26，實際接種請以醫護人員判斷及兒童健康手冊為準。流感疫苗因為是每年接種，另外獨立列在下方。
+      </p>
+    </div>
+
+    <div class="weight-card" style="margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <span style="font-size:10px;font-weight:700;color:#3F7A5C;background:#DDEAE3;border-radius:5px;padding:2px 6px;">公費</span>
+        <span style="font-size:14px;font-weight:700;color:var(--ink);">流感疫苗</span>
+      </div>
+      <p style="font-size:11px;color:var(--ink3);margin:4px 0 10px;line-height:1.5;">滿6個月以上至國小學齡前幼兒為公費對象；8歲（含）以下兒童第一次接種需打2劑，間隔4週，之後每年接種1劑。</p>
+      <div id="fluStatus" style="font-size:12px;font-weight:700;margin-bottom:10px;"></div>
+      <div id="fluDoseList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+      <button onclick="addFluDose(vaccineBaby)" style="width:100%;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--bg-elev2);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;">＋ 新增一次流感疫苗接種紀錄</button>
+    </div>
+
+    <div id="vaccineList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
   </div>
 </div>
 
@@ -1347,32 +1347,38 @@ const BABY_IDS = ['b1','b2','b3','b4','b5'];
 // ageMonths: 出生滿幾個月接種；paid: 'public'=公費（政府全額補助，攜兒童健康手冊及健保卡接種）、'private'=自費（需自行付費，依醫師建議與家庭意願決定）
 const VACCINE_SCHEDULE = [
   {key:'hepb1',  name:'B型肝炎疫苗 第1劑',               ageMonths:0,  paid:'public', note:'出生24小時內儘速接種'},
+  {key:'rsv1',   name:'RSV長效單株抗體（非疫苗）',        ageMonths:0,  paid:'private', note:'出生後即可施打，保護約5-6個月；高風險寶寶（早產/先天性心臟病/慢性肺病）請與醫師討論，健保另有給付條件'},
   {key:'hepb2',  name:'B型肝炎疫苗 第2劑',               ageMonths:1,  paid:'public'},
-  {key:'penta1', name:'五合一疫苗 第1劑',                 ageMonths:2,  paid:'public', note:'白喉破傷風百日咳b型嗜血桿菌不活化小兒麻痺'},
+  {key:'penta1', name:'五合一疫苗 第1劑',                 ageMonths:2,  paid:'public', note:'白喉/破傷風/百日咳/b型嗜血桿菌/不活化小兒麻痺；自費六合一可合併B肝減少挨針，請與醫師討論'},
   {key:'pcv1',   name:'13價結合型肺炎鏈球菌疫苗 第1劑',   ageMonths:2,  paid:'public'},
-  {key:'rota1',  name:'口服輪狀病毒疫苗 第1劑',           ageMonths:2,  paid:'private', note:'2劑型/3劑型皆於此時接種；現為自費，2027年起全面公費，部分縣市已補助'},
-  {key:'menin1', name:'腦膜炎雙球菌疫苗 第1劑',           ageMonths:2,  paid:'private', note:'劑次與時程依廠牌不同，請與醫師討論'},
+  {key:'rota1',  name:'口服輪狀病毒疫苗 第1劑',           ageMonths:2,  paid:'private', note:'口服；2劑型滿2、4個月，3劑型滿2、4、6個月，最晚滿8個月前完成。2027/1/1起2026/6/1後出生者納入公費'},
+  {key:'menin1', name:'B型腦膜炎雙球菌疫苗 第1劑',           ageMonths:2,  paid:'private', note:'滿2個月起；劑次依起始年齡（通常2-3劑+追加），請與醫師討論'},
+  {key:'ev711',  name:'腸病毒71型疫苗 第1劑',             ageMonths:2,  paid:'private', note:'滿2個月至未滿6歲；預防腸病毒71型重症，托嬰/幼兒園或家中有兄姊者可優先評估'},
   {key:'penta2', name:'五合一疫苗 第2劑',                 ageMonths:4,  paid:'public'},
   {key:'pcv2',   name:'13價結合型肺炎鏈球菌疫苗 第2劑',   ageMonths:4,  paid:'public'},
   {key:'rota2',  name:'口服輪狀病毒疫苗 第2劑',           ageMonths:4,  paid:'private', note:'2劑型滿2劑；3劑型還有第3劑'},
-  {key:'menin2', name:'腦膜炎雙球菌疫苗 第2劑',           ageMonths:4,  paid:'private'},
+  {key:'menin2', name:'B型腦膜炎雙球菌疫苗 第2劑',           ageMonths:4,  paid:'private'},
+  {key:'ev712',  name:'腸病毒71型疫苗 第2劑',             ageMonths:4,  paid:'private', note:'間隔依廠牌：高端至少56天、安特羅至少28天，原則上同一廠牌打完'},
   {key:'bcg',    name:'卡介苗',                           ageMonths:5,  paid:'public', note:'建議接種時間為滿5-8個月'},
   {key:'hepb3',  name:'B型肝炎疫苗 第3劑',               ageMonths:6,  paid:'public'},
   {key:'penta3', name:'五合一疫苗 第3劑',                 ageMonths:6,  paid:'public'},
   {key:'rota3',  name:'口服輪狀病毒疫苗 第3劑',           ageMonths:6,  paid:'private', note:'僅3劑型廠牌需要接種此劑'},
   {key:'pcvext', name:'13價結合型肺炎鏈球菌疫苗 加強劑',  ageMonths:6,  paid:'private', note:'非必要，可提升黏膜保護力（如常感冒、送托嬰）'},
-  {key:'menin3', name:'腦膜炎雙球菌疫苗 第3劑',           ageMonths:6,  paid:'private'},
+  {key:'menin3', name:'B型腦膜炎雙球菌疫苗 第3劑',           ageMonths:6,  paid:'private'},
   {key:'pcv3',   name:'13價結合型肺炎鏈球菌疫苗 第3劑',   ageMonths:12, paid:'public'},
   {key:'var',    name:'水痘疫苗',                         ageMonths:12, paid:'public'},
   {key:'mmr1',   name:'麻疹腮腺炎德國麻疹混合疫苗(MMR) 第1劑', ageMonths:12, paid:'public'},
+  {key:'ev713',  name:'腸病毒71型疫苗 追加劑',            ageMonths:14, paid:'private', note:'未滿2歲開始接種者，第1劑後約1年追加（依廠牌，約滿14個月）'},
   {key:'je1',    name:'日本腦炎疫苗 第1劑',               ageMonths:15, paid:'public'},
   {key:'penta4', name:'五合一疫苗 第4劑',                 ageMonths:18, paid:'public'},
   {key:'hepa1',  name:'A型肝炎疫苗 第1劑',                ageMonths:18, paid:'public'},
-  {key:'menin4', name:'腦膜炎雙球菌疫苗 第4劑',           ageMonths:18, paid:'private'},
+  {key:'menin4', name:'B型腦膜炎雙球菌疫苗 第4劑',           ageMonths:18, paid:'private'},
+  {key:'menacwy',name:'四價腦膜炎雙球菌疫苗(A/C/W/Y)',    ageMonths:24, paid:'private', note:'2歲以上1劑；多用於出國至流行地區或高風險兒童'},
   {key:'je2',    name:'日本腦炎疫苗 第2劑',               ageMonths:27, paid:'public'},
   {key:'hepa2',  name:'A型肝炎疫苗 第2劑',                ageMonths:27, paid:'public'},
+  {key:'var2',   name:'水痘疫苗 第2劑',                   ageMonths:48, paid:'private', note:'公費僅1劑；4-6歲自費追加可提升保護力'},
   {key:'mmr2',   name:'麻疹腮腺炎德國麻疹混合疫苗(MMR) 第2劑', ageMonths:60, paid:'public', note:'滿5歲至入國小前'},
-  {key:'je3',    name:'日本腦炎疫苗 追加劑',               ageMonths:60, paid:'public', note:'滿5歲至入國小前，與前一劑間隔至少12個月'},
+  {key:'je3',    name:'日本腦炎疫苗 追加劑',               ageMonths:60, paid:'public', note:'僅接種不活化日本腦炎疫苗4劑時程者需要；活性減毒2劑打完不用此劑'},
   {key:'dtapipv',name:'四合一疫苗(DTaP-IPV)',             ageMonths:60, paid:'public', note:'滿5歲至入國小前'},
 ];
 
