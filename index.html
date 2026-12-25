@@ -867,6 +867,15 @@ body.night header{background:linear-gradient(180deg,#1C212B,#12151C)}
           </select>
         </div>
       </div>
+      <div class="field">
+        <label>大便照片（選填）</label>
+        <input type="file" id="diaperPhotoInput" accept="image/*" onchange="handleDiaperPhoto(event)" style="display:none;">
+        <button type="button" onclick="document.getElementById('diaperPhotoInput').click()" style="width:100%;padding:14px;border-radius:var(--radius-sm);border:1.5px dashed var(--border);background:var(--bg-elev2);color:var(--ink2);font-size:15px;font-weight:600;cursor:pointer;">📷 拍照或選擇照片（紀錄大便狀況）</button>
+        <div id="diaperPhotoPreviewWrap" style="display:none;margin-top:10px;position:relative;">
+          <img id="diaperPhotoPreview" style="width:100%;border-radius:var(--radius-sm);display:block;">
+          <button type="button" onclick="removeDiaperPhoto()" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;">✕</button>
+        </div>
+      </div>
     </div>
 
     <div id="fields-bath" style="display:none">
@@ -2235,8 +2244,8 @@ function renderLogItems(logs,container){
     const noteHtml = log.tag ? `<div class="log-note">📌 ${escapeHtml(log.tag)}</div>` : '';
     const recorderHtml = log.recordedBy ? `<div class="log-recorder">✍️ ${escapeHtml(log.recordedBy)}</div>` : '';
     let photoHtml = '';
-    if(log.type==='medical' && log.hasLocalPhoto){
-      const localPhoto = localStorage.getItem(medicalPhotoKey(log.id));
+    if((log.type==='medical' || log.type==='diaper') && log.hasLocalPhoto){
+      const localPhoto = localStorage.getItem(log.type==='diaper' ? diaperPhotoKey(log.id) : medicalPhotoKey(log.id));
       if(localPhoto){
         photoHtml = `<img src="${localPhoto}" onclick="event.stopPropagation();viewMedicalPhoto('${log.id}')" style="width:100%;max-width:160px;border-radius:8px;margin-top:8px;cursor:pointer;display:block;">`;
       } else {
@@ -2267,7 +2276,7 @@ function renderLogItems(logs,container){
 }
 
 function viewMedicalPhoto(logId){
-  const data = localStorage.getItem(medicalPhotoKey(logId));
+  const data = localStorage.getItem(medicalPhotoKey(logId)) || localStorage.getItem(diaperPhotoKey(logId));
   if(!data) return;
   document.getElementById('photoViewerImg').src = data;
   document.getElementById('photoViewerModal').classList.add('open');
@@ -3926,6 +3935,33 @@ function hasLocalMedicalPhoto(logId){
   return !!localStorage.getItem(medicalPhotoKey(logId));
 }
 
+
+let currentDiaperPhotoData = null;
+function handleDiaperPhoto(event){
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const maxDim = 900; let { width, height } = img;
+      if(width > height && width > maxDim){ height = Math.round(height * (maxDim/width)); width = maxDim; }
+      else if(height > maxDim){ width = Math.round(width * (maxDim/height)); height = maxDim; }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      currentDiaperPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+      document.getElementById('diaperPhotoPreview').src = currentDiaperPhotoData;
+      document.getElementById('diaperPhotoPreviewWrap').style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeDiaperPhoto(){ currentDiaperPhotoData = null; const i=document.getElementById('diaperPhotoInput'); if(i)i.value=''; const w=document.getElementById('diaperPhotoPreviewWrap'); if(w)w.style.display='none'; }
+function diaperPhotoKey(logId){ return `diaperPhoto_${familyCode}_${logId}`; }
+function saveDiaperPhotoForLog(logId){ if(currentDiaperPhotoData){ try{ localStorage.setItem(diaperPhotoKey(logId), currentDiaperPhotoData); }catch(e){ console.warn('無法儲存照片到本機', e); } } }
+function loadDiaperPhotoForLog(logId){ const d=localStorage.getItem(diaperPhotoKey(logId)); if(d){ currentDiaperPhotoData=d; document.getElementById('diaperPhotoPreview').src=d; document.getElementById('diaperPhotoPreviewWrap').style.display='block'; } else removeDiaperPhoto(); }
+function deleteDiaperPhotoForLog(logId){ localStorage.removeItem(diaperPhotoKey(logId)); }
+
 function openAddType(type,baby){
   editingLogId = null;
   document.getElementById('modalTitleText').textContent = '新增紀錄';
@@ -3950,6 +3986,7 @@ function openAddType(type,baby){
     b.classList.toggle('selected', i===0);
   });
   removeMedicalPhoto();
+  removeDiaperPhoto();
   solidfoodReaction = '接受';
   document.querySelectorAll('#solidfoodReactionPicker .seg-btn').forEach((b,i)=>b.classList.toggle('selected',i===0));
   if(document.getElementById('solidfoodAllergen')) document.getElementById('solidfoodAllergen').value = '';
@@ -3992,6 +4029,7 @@ function openEditLog(id){
   document.getElementById('diaperTexture').value='';
   document.getElementById('diaperAmount').value='';
   removeMedicalPhoto();
+  removeDiaperPhoto();
 
   // Pre-fill type-specific fields
   if(log.type==='nursing'){
@@ -4007,6 +4045,7 @@ function openEditLog(id){
     diaperType = log.diaperType || '小便';
     document.getElementById('diaperTexture').value = log.diaperTexture || '';
     document.getElementById('diaperAmount').value = log.diaperAmount || '';
+    loadDiaperPhotoForLog(log.id);
   } else if(log.type==='bath'){
     document.getElementById('bathMin').value = log.bathMin || '';
     updateMinSecDisplay('bathMin','bathDisplay');
@@ -4173,6 +4212,7 @@ function saveLog(){
     log.diaperType = diaperType;
     log.diaperTexture = document.getElementById('diaperTexture').value || '';
     log.diaperAmount = document.getElementById('diaperAmount').value || '';
+    log.hasLocalPhoto = !!currentDiaperPhotoData;
   } else if(currentType==='bath'){
     log.bathMin = document.getElementById('bathMin').value || '';
   } else if(currentType==='growth'){
@@ -4224,6 +4264,10 @@ function saveLog(){
           if(currentMedicalPhotoData) saveMedicalPhotoForLog(editingLogId);
           else deleteMedicalPhotoForLog(editingLogId);
         }
+        if(currentType==='diaper'){
+          if(currentDiaperPhotoData) saveDiaperPhotoForLog(editingLogId);
+          else deleteDiaperPhotoForLog(editingLogId);
+        }
         editingLogId = null;
         // Keep the linked weights entry in sync with the edited growth log
         if(currentType==='growth'){
@@ -4255,6 +4299,9 @@ function saveLog(){
       resetTimers();
       if(currentType==='medical' && currentMedicalPhotoData){
         saveMedicalPhotoForLog(ref.key);
+      }
+      if(currentType==='diaper' && currentDiaperPhotoData){
+        saveDiaperPhotoForLog(ref.key);
       }
       if(currentType==='growth' && (log.weight || log.height || log.head)){
         const wEntry = { date: dateVal, sourceLogId: ref.key };
@@ -4523,9 +4570,9 @@ const _openAddType=openAddType;openAddType=function(type,baby){_openAddType(type
  if((type==='formula'||type==='bottlemilk')&&prev.amount)document.getElementById('bottleAmount').value=prev.amount;
  if(type==='medicine'){if(prev.medicineName)document.getElementById('medicineName').value=prev.medicineName;if(prev.medicineAmount)document.getElementById('medicineAmount').value=prev.medicineAmount;if(prev.medicinePackets)document.getElementById('medicinePackets').value=prev.medicinePackets;}
 };
-deleteLog=function(id){const log=state.logs.find(l=>l.id===id);if(!log)return;const copy={...log};delete copy.id;const linked=copy.linkedWeightId;delete copy.linkedWeightId;
+deleteLog=function(id){const log=state.logs.find(l=>l.id===id);if(!log)return;const copy={...log};delete copy.id;const _photo=localStorage.getItem(diaperPhotoKey(id))||localStorage.getItem(medicalPhotoKey(id));const linked=copy.linkedWeightId;delete copy.linkedWeightId;
  const tasks=[fref('logs/'+id).remove()];if(linked)tasks.push(fref('weights/'+linked).remove());
- Promise.all(tasks).then(()=>{closeModal('dayModal');toast('已刪除這筆紀錄',()=>{fref('logs').push(copy);});}).catch(()=>toast('刪除失敗，請確認網路'));};
+ Promise.all(tasks).then(()=>{closeModal('dayModal');toast('已刪除這筆紀錄',()=>{fref('logs').push(copy).then(r=>{if(_photo)localStorage.setItem(copy.type==='diaper'?diaperPhotoKey(r.key):medicalPhotoKey(r.key),_photo);});});}).catch(()=>toast('刪除失敗，請確認網路'));};
 function copyLastToOtherBaby(){const ids=activeBabyIds();if(ids.length<2){toast('目前只有一位寶寶');return;}
  const latest=[...state.logs].filter(l=>ids.includes(l.baby)).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];if(!latest){toast('還沒有紀錄可複製');return;}
  const other=ids.find(id=>id!==latest.baby);const copy={...latest,baby:other,time:new Date().toISOString().slice(0,16),createdAt:Date.now(),recordedBy:currentUserName||''};delete copy.id;delete copy.linkedWeightId;
